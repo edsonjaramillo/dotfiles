@@ -11,10 +11,12 @@ _fzf_home_widget() {
 		--hidden
 		--no-ignore
 		--follow
+		--max-depth 6
 		--exclude .cache
 		--exclude .git
 		--exclude .local/share
 		--exclude .local/state
+		--exclude .nix-profile
 		--exclude .npm
 		--exclude /Applications
 		--exclude /Desktop
@@ -95,7 +97,7 @@ _fzf_jump_to_word_widget() {
 		candidates+=("$((start - 1))"$'\t'"$word")
 	done
 
-	if ((!${#candidates})); then
+	if ((! ${#candidates})); then
 		zle -M 'The command line contains no words'
 		return 1
 	fi
@@ -137,12 +139,12 @@ _fzf_jump_to_text_widget() {
 		read -k 1 key || return
 
 		case $key in
-			($'\r'|$'\n') break ;;
-			($'\e'|$'\003') return ;;
-			($'\177'|$'\b') search_text=${search_text[1,-2]} ;;
-			($'\025') search_text='' ;;
-			([[:cntrl:]]) ;;
-			(*) search_text+=$key ;;
+		$'\r' | $'\n') break ;;
+		$'\e' | $'\003') return ;;
+		$'\177' | $'\b') search_text=${search_text[1,-2]} ;;
+		$'\025') search_text='' ;;
+		[[:cntrl:]]) ;;
+		*) search_text+=$key ;;
 		esac
 	done
 
@@ -156,15 +158,15 @@ _fzf_jump_to_text_widget() {
 
 	# List matches after the cursor first, followed by matches before it.
 	for ((index = CURSOR + 2; index <= max_start; index++)); do
-		[[ ${BUFFER[index,$((index + search_length - 1))]} == "$search_text" ]] && \
+		[[ ${BUFFER[index,$((index + search_length - 1))]} == "$search_text" ]] &&
 			matches+=("$((index - 1))")
 	done
 	for ((index = 1; index <= CURSOR + 1 && index <= max_start; index++)); do
-		[[ ${BUFFER[index,$((index + search_length - 1))]} == "$search_text" ]] && \
+		[[ ${BUFFER[index,$((index + search_length - 1))]} == "$search_text" ]] &&
 			matches+=("$((index - 1))")
 	done
 
-	if ((!${#matches})); then
+	if ((! ${#matches})); then
 		zle -M "No '$search_text' in the command line"
 		return 1
 	fi
