@@ -24,12 +24,16 @@ typeset -gA _ABBRS=(
 	gco 'git checkout'
 	gsc 'git switch --create'
 	gsm 'git switch main'
+	gsw 'git switch'
 	gb 'git branch'
 	gbd 'git branch --delete'
+
 	# io
 	gP 'git push'
 	gp 'git pull'
 	gf 'git fetch'
+	gfom 'git fetch origin main'
+	grom 'git rebase origin/main'
 	# restore
 	grs 'git restore --staged'
 	# reset
